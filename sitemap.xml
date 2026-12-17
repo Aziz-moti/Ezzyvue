@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://www.ezzyvue.com/</loc>
+    <lastmod>2026-10-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://www.ezzyvue.com/images/seo/og-cover.jpg</image:loc>
+      <image:title>EzzyVUE premium LED screens and digital signage Dubai</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.ezzyvue.com/about</loc>
+    <lastmod>2026-10-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.ezzyvue.com/blogs</loc>
+    <lastmod>2026-10-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.ezzyvue.com/products/front-desk-led-display</loc>
+    <lastmod>2026-10-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.ezzyvue.com/images/prod2/1.png</image:loc>
+      <image:title>Front Desk LED Display Dubai</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.ezzyvue.com/products/outdoor-led-modules</loc>
+    <lastmod>2026-10-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.ezzyvue.com/images/prod6/hero.png</image:loc>
+      <image:title>Outdoor LED Modules Dubai</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.ezzyvue.com/products/poster-led-screen-displays</loc>
+    <lastmod>2026-10-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://www.ezzyvue.com/images/prod4/2.webp</image:loc>
+      <image:title>Poster LED Screen Dubai</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.ezzyvue.com/products/indoor-led-modules</loc>
+    <lastmod>2026-10-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.ezzyvue.com/images/prod5/hero.png</image:loc>
+      <image:title>Indoor LED Modules Dubai</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.ezzyvue.com/products/holographic-transparent-led</loc>
+    <lastmod>2026-10-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.ezzyvue.com/images/prod3/1.jpg</image:loc>
+      <image:title>Transparent LED Display Dubai</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.ezzyvue.com/products/digital-kiosks</loc>
+    <lastmod>2026-10-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.ezzyvue.com/images/prod7/outdoor-kiosk.png</image:loc>
+      <image:title>Digital Kiosks Dubai</image:title>
+    </image:image>
+  </url>
+</urlset>

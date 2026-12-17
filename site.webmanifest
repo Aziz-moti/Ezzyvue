@@ -1,0 +1,23 @@
+{
+  "name": "EzzyVUE | LED Screens & Digital Signage Dubai",
+  "short_name": "EzzyVUE",
+  "description": "Premium LED screens, poster LED displays, LED modules, video walls, and digital signage solutions in Dubai and the UAE.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#020617",
+  "lang": "en-AE",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
