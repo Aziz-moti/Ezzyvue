@@ -724,6 +724,7 @@ const server = http.createServer((req, res) => {
     normalizedRel === 'server.js' ||
     normalizedRel === 'package.json' ||
     normalizedRel.toLowerCase().endsWith('.md') ||
+    normalizedRel.toLowerCase().endsWith('.doc') ||
     normalizedRel.startsWith('.') ||
     normalizedRel.includes('/.')
   ) {

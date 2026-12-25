@@ -1,0 +1,216 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="utf-8" />
+  <title>EzzyVUE Daily SEO Report — December 25, 2026</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #0f172a;
+      line-height: 1.5;
+      margin: 28px;
+      background: #ffffff;
+    }
+    .header {
+      border-bottom: 3px solid #0284c7;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+    .brand {
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #0284c7;
+      margin: 0 0 4px 0;
+    }
+    h1 {
+      font-size: 24px;
+      color: #020617;
+      margin: 0 0 6px 0;
+    }
+    .meta {
+      font-size: 12px;
+      color: #475569;
+      margin: 0;
+    }
+    .summary-box {
+      background: #020617;
+      color: #ffffff;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+    }
+    .summary-box p {
+      margin: 4px 0;
+      font-size: 12px;
+      color: #e0f2fe;
+    }
+    .summary-box strong {
+      color: #38bdf8;
+    }
+    h2 {
+      font-size: 15px;
+      color: #0284c7;
+      border-bottom: 1px solid #cfe3f5;
+      padding-bottom: 4px;
+      margin: 22px 0 10px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 11.5px;
+    }
+    th {
+      background: #020617;
+      color: #ffffff;
+      text-align: left;
+      padding: 7px 9px;
+      border: 1px solid #020617;
+    }
+    td {
+      padding: 6px 9px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .ok {
+      color: #0369a1;
+      font-weight: bold;
+    }
+    .warn {
+      color: #b45309;
+      font-weight: bold;
+    }
+    ul, ol {
+      margin: 8px 0 14px 20px;
+      padding: 0;
+      font-size: 12px;
+    }
+    li {
+      margin-bottom: 5px;
+    }
+    .note {
+      font-size: 11px;
+      color: #475569;
+      font-style: italic;
+      margin-top: 4px;
+    }
+    .footer {
+      border-top: 1px solid #cbd5e1;
+      margin-top: 24px;
+      padding-top: 10px;
+      font-size: 11px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <p class="brand">EzzyVUE &bull; Technical &amp; Daily SEO Report</p>
+    <h1>Daily SEO Report — December 25, 2026</h1>
+    <p class="meta"><strong>Website:</strong> https://www.ezzyvue.com/ &nbsp;|&nbsp; <strong>Company:</strong> EZZY VUE DISPLAY SYSTEMS TRADING L.L.C (Dubai, UAE) &nbsp;|&nbsp; <strong>Contact:</strong> +971 55 837 8610 | info@ezzyvue.com</p>
+  </div>
+
+  <div class="summary-box">
+    <p><strong>Overall Technical Health:</strong> Healthy &mdash; 10/10 Live Indexable Pages Returning 200 OK</p>
+    <p><strong>Sitemap Assets:</strong> 10 URLs &amp; 27 images verified on disk (0 missing files) &nbsp;|&nbsp; <strong>Error Handling:</strong> Real HTTP 404 with <code>noindex, nofollow</code></p>
+  </div>
+
+  <h2>1. Today&rsquo;s Live Page &amp; Crawl Check</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Route</th>
+        <th>HTTP Status</th>
+        <th>Response Time</th>
+        <th>Transfer Size</th>
+        <th>Compression</th>
+        <th>ETag</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>/</td><td class="ok">200 OK</td><td>17 ms</td><td>2.3 KB</td><td>gzip</td><td>Yes</td></tr>
+      <tr><td>/products/poster-led-screen-displays</td><td class="ok">200 OK</td><td>6 ms</td><td>1.8 KB</td><td>gzip</td><td>Yes</td></tr>
+      <tr><td>/products/indoor-led-modules</td><td class="ok">200 OK</td><td>2 ms</td><td>2.2 KB</td><td>gzip</td><td>Yes</td></tr>
+      <tr><td>/products/outdoor-led-modules</td><td class="ok">200 OK</td><td>4 ms</td><td>2.2 KB</td><td>gzip</td><td>Yes</td></tr>
+      <tr><td>/products/digital-kiosks</td><td class="ok">200 OK</td><td>3 ms</td><td>2.5 KB</td><td>gzip</td><td>Yes</td></tr>
+      <tr><td>/products/holographic-transparent-led</td><td class="ok">200 OK</td><td>2 ms</td><td>1.8 KB</td><td>gzip</td><td>Yes</td></tr>
+      <tr><td>/products/front-desk-led-display</td><td class="ok">200 OK</td><td>2 ms</td><td>1.8 KB</td><td>gzip</td><td>Yes</td></tr>
+      <tr><td>/blogs</td><td class="ok">200 OK</td><td>2 ms</td><td>2.4 KB</td><td>gzip</td><td>Yes</td></tr>
+      <tr><td>/led-wall-calculator</td><td class="ok">200 OK</td><td>5 ms</td><td>10.0 KB</td><td>gzip</td><td>Yes</td></tr>
+      <tr><td>/about</td><td class="ok">200 OK</td><td>3 ms</td><td>1.7 KB</td><td>gzip</td><td>Yes</td></tr>
+      <tr><td>/robots.txt</td><td class="ok">200 OK</td><td>1 ms</td><td>84 B</td><td>none (&lt;512 B)</td><td>Yes</td></tr>
+      <tr><td>/sitemap.xml</td><td class="ok">200 OK</td><td>1 ms</td><td>1.1 KB</td><td>gzip</td><td>Yes</td></tr>
+      <tr><td>/llms.txt</td><td class="ok">200 OK</td><td>1 ms</td><td>953 B</td><td>gzip</td><td>Yes</td></tr>
+      <tr><td>/site.webmanifest</td><td class="ok">200 OK</td><td>1 ms</td><td>323 B</td><td>gzip</td><td>Yes</td></tr>
+      <tr><td>/favicon.ico</td><td class="ok">200 OK</td><td>1 ms</td><td>1.1 KB</td><td>none (PNG)</td><td>Yes</td></tr>
+      <tr><td>Unknown URL test</td><td class="warn">404</td><td>1 ms</td><td>1.2 KB</td><td>gzip</td><td>Yes</td></tr>
+    </tbody>
+  </table>
+  <p class="note">All 10 indexable pages return 200 OK, unknown routes return a genuine 404 with noindex, nofollow, and all 27 sitemap images exist on disk.</p>
+
+  <h2>2. SEO Work Completed Today</h2>
+  <ol>
+    <li><strong>Image MIME Type Fix:</strong> Fixed 4 WebP files inside <code>images/prod3/</code> (<code>1.jpg</code>, <code>2.png</code>, <code>app2.jpg</code>, <code>app3.png</code>) so server headers and <code>og:image:type</code> accurately report <code>image/webp</code>.</li>
+    <li><strong>Crawl Efficiency &amp; Security:</strong> Added <code>ETag</code>, <code>Last-Modified</code>, and <code>304 Not Modified</code> conditional responses plus the <code>Permissions-Policy</code> header in <code>server.js</code>.</li>
+    <li><strong>Internal Linking:</strong> Added <code>/led-wall-calculator</code> to server-rendered fallback navigation across product, blog, about, and 404 pages.</li>
+    <li><strong>Rich Social &amp; Product Tags:</strong> Added verified <code>og:image:width</code> / <code>og:image:height</code> across all routes and <code>product:brand</code>, <code>product:availability</code>, and <code>product:price:currency</code> (AED) on all 6 product pages.</li>
+    <li><strong>Calculator Speed &amp; Schema:</strong> Added hero image preload, explicit dimensions, <code>decoding="async"</code>, <code>fetchpriority="high"</code>, and expanded <code>WebApplication</code> JSON-LD (<code>featureList</code>, <code>browserRequirements</code>, <code>image</code>).</li>
+    <li><strong>AI Discovery File:</strong> Updated <code>/llms.txt</code> with the <code>sitemap.xml</code> link and 2026-12-25 date.</li>
+  </ol>
+
+  <h2>3. Open Watch Items &amp; Next Priorities</h2>
+  <ul>
+    <li><strong>5 Large PNG Images (&gt;500 KB):</strong> <code>images/prod3/app1.png</code> (~1.7 MB), <code>images/prod2/6.png</code> (~1.5 MB), <code>images/prod3/feature1.png</code> (~1.1 MB), <code>images/prod1/2.png</code> (~766 KB), and <code>images/prod5/hero.png</code> (~592 KB). Converting these to optimized WebP is the top mobile speed opportunity.</li>
+    <li><strong>External Analytics Review:</strong> Live clicks, impressions, keyword rankings, and indexation counts should be checked directly in Google Search Console and Google Business Profile.</li>
+  </ul>
+
+  <h2>4. Repeatable 10-Minute Daily SEO Checklist</h2>
+  <ul>
+    <li><strong>Check Search Console (2 min):</strong> Review clicks, impressions, and any new crawl or 404 alerts.</li>
+    <li><strong>Track Inquiries &amp; WhatsApp Leads (2 min):</strong> Note which product page or calculator quote generated each lead.</li>
+    <li><strong>Verify Speed &amp; Availability (1 min):</strong> Open the homepage, a top product page, and <code>/led-wall-calculator</code> on mobile.</li>
+    <li><strong>Local Visibility (3 min):</strong> Share one installation photo, tip, or link to <code>/led-wall-calculator</code> on Instagram or Google Business Profile (2&ndash;3&times;/week).</li>
+    <li><strong>Customer Engagement (2 min):</strong> Reply promptly to Google reviews and WhatsApp/email inquiries using natural product and Dubai/UAE terms.</li>
+  </ul>
+
+  <h2>5. Daily Tracking Log</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Indexed (GSC)</th>
+        <th>Clicks</th>
+        <th>Impressions</th>
+        <th>Leads (Form + WA)</th>
+        <th>Notes / Action Taken</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>2026-12-25</td>
+        <td>&mdash; / 10</td>
+        <td>&mdash;</td>
+        <td>&mdash;</td>
+        <td>&mdash;</td>
+        <td>Completed technical SEO fixes, MIME fix, ETag/304, calculator schema &amp; link audit.</td>
+      </tr>
+      <tr><td>2026-12-26</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr><td>2026-12-27</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr><td>2026-12-28</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr><td>2026-12-29</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    </tbody>
+  </table>
+
+  <div class="footer">
+    Generated for EZZY VUE DISPLAY SYSTEMS TRADING L.L.C &bull; https://www.ezzyvue.com/ &bull; December 25, 2026
+  </div>
+</body>
+</html>
