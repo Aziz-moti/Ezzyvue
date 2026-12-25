@@ -144,7 +144,7 @@
   </script>
 
   <link rel="stylesheet" href="/assets/index-BrXG0sGF.css" />
-  <link rel="stylesheet" href="/led-wall-calculator/calculator.css" />
+  <link rel="stylesheet" href="/led-wall-calculator/calculator.css?v=3" />
 </head>
 <body class="calc-body">
   <div class="min-h-screen bg-white text-zinc-950">
@@ -281,6 +281,46 @@
               <p class="mt-2 text-sm leading-6 text-zinc-600">
                 Adjust screen size, unit, and pixel pitch below. Results update in real time or when you click Calculate Now.
               </p>
+
+              <!-- Orientation & Environment -->
+              <div class="calc-toggle-cards mt-6">
+                <div class="calc-toggle-card">
+                  <p class="calc-toggle-title">Orientation</p>
+                  <div class="calc-toggle-row" role="group" aria-label="Select display orientation">
+                    <button type="button" class="calc-seg-btn calc-orient-btn is-active" data-orientation="landscape" aria-pressed="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="6" width="18" height="12" rx="2" />
+                      </svg>
+                      <span>Landscape</span>
+                    </button>
+                    <button type="button" class="calc-seg-btn calc-orient-btn" data-orientation="portrait" aria-pressed="false">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="6" y="3" width="12" height="18" rx="2" />
+                      </svg>
+                      <span>Portrait</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="calc-toggle-card">
+                  <p class="calc-toggle-title">Environment</p>
+                  <div class="calc-toggle-row" role="group" aria-label="Select installation environment">
+                    <button type="button" class="calc-seg-btn calc-seg-btn--env calc-env-btn is-active" data-environment="indoor" aria-pressed="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+                      </svg>
+                      <span>Indoor</span>
+                    </button>
+                    <button type="button" class="calc-seg-btn calc-seg-btn--env calc-env-btn" data-environment="outdoor" aria-pressed="false">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                      </svg>
+                      <span>Outdoor</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
 
               <!-- A. Screen Dimensions -->
               <div class="mt-6">
@@ -419,7 +459,11 @@
                 <div class="relative">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-100">Calculated Pixel Resolution</span>
-                    <span id="resPitchBadge" class="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-cyan-100">P2.5</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span id="resOrientBadge" class="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-zinc-100">Landscape</span>
+                      <span id="resEnvBadge" class="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-cyan-100">Indoor</span>
+                      <span id="resPitchBadge" class="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-cyan-100">P2.5</span>
+                    </div>
                   </div>
                   <div id="resResolutionMain" class="calc-res-main-num led-gradient-text mt-3">1,600 × 800 px</div>
 
@@ -427,6 +471,7 @@
                     <span>Aspect Ratio: <strong id="resAspectRatio">2:1</strong></span>
                     <span>Pixel Density: <strong id="resDensity">160,000 px/m²</strong></span>
                     <span>Viewing Distance: <strong id="resViewingDist">2.5 – 5 m</strong></span>
+                    <span>Typical Brightness: <strong id="resBrightness">800 – 1,200 nits</strong></span>
                   </div>
 
                   <!-- Scaled visual preview -->
@@ -766,15 +811,16 @@
       </div>
     </footer>
 
-    <!-- Floating WhatsApp CTA -->
-    <a href="https://wa.me/971558378610" target="_blank" rel="noreferrer" class="calc-whatsapp-float" aria-label="Chat with EzzyVUE on WhatsApp">
-      <span>WhatsApp</span>
+    <!-- Floating WhatsApp CTA (matches main EzzyVUE site) -->
+    <a href="https://wa.me/971558378610" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" class="floating-whatsapp">
+      <span class="floating-whatsapp__dot"></span>
+      <span class="floating-whatsapp__text">WhatsApp</span>
     </a>
 
     <!-- Back to top -->
     <button id="calcBackToTop" type="button" class="back-to-top calc-btt" aria-label="Back to top" hidden>↑</button>
   </div>
 
-  <script src="/led-wall-calculator/calculator.js" defer></script>
+  <script src="/led-wall-calculator/calculator.js?v=6" defer></script>
 </body>
 </html>
