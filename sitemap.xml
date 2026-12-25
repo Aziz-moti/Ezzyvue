@@ -150,6 +150,16 @@
     </image:image>
   </url>
   <url>
+    <loc>https://www.ezzyvue.com/led-wall-calculator</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.ezzyvue.com/images/prod5/hero.png</image:loc>
+      <image:title>EzzyVUE LED Wall Calculator for screen size and resolution</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://www.ezzyvue.com/about</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>

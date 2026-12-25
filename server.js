@@ -674,6 +674,22 @@ const server = http.createServer((req, res) => {
     }
   }
 
+  // Dedicated LED Wall Calculator page
+  if (rawPathname === '/led-wall-calculator') {
+    const calcPath = path.join(__dirname, 'led-wall-calculator', 'index.html');
+    if (fs.existsSync(calcPath)) {
+      const body = fs.readFileSync(calcPath);
+      return sendBuffer(
+        req,
+        res,
+        200,
+        { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' },
+        body,
+        '.html'
+      );
+    }
+  }
+
   // Serve existing static files (assets, images, icons, sitemap.xml, robots.txt, llms.txt, webmanifest)
   if (normalizedRel) {
     const candidatePath = path.resolve(__dirname, normalizedRel);

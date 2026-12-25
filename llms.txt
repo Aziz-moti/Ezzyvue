@@ -16,6 +16,7 @@
 - [Home](https://www.ezzyvue.com/)
 - [About EzzyVUE](https://www.ezzyvue.com/about)
 - [LED Screen Blog & Guides](https://www.ezzyvue.com/blogs)
+- [LED Wall Calculator](https://www.ezzyvue.com/led-wall-calculator): Interactive tool to calculate LED display resolution, total pixels, screen area, diagonal size, and module/cabinet estimates.
 
 ## Contact
 
