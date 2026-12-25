@@ -638,6 +638,7 @@ const server = http.createServer((req, res) => {
   if (
     normalizedRel === 'server.js' ||
     normalizedRel === 'package.json' ||
+    normalizedRel.toLowerCase().endsWith('.md') ||
     normalizedRel.startsWith('.') ||
     normalizedRel.includes('/.')
   ) {
@@ -655,6 +656,22 @@ const server = http.createServer((req, res) => {
       body,
       '.html'
     );
+  }
+
+  // Serve icons/favicon-32x32.png for automatic /favicon.ico requests
+  if (rawPathname === '/favicon.ico') {
+    const faviconPath = path.join(__dirname, 'icons', 'favicon-32x32.png');
+    if (fs.existsSync(faviconPath)) {
+      const body = fs.readFileSync(faviconPath);
+      return sendBuffer(
+        req,
+        res,
+        200,
+        { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800' },
+        body,
+        '.png'
+      );
+    }
   }
 
   // Serve existing static files (assets, images, icons, sitemap.xml, robots.txt, llms.txt, webmanifest)
