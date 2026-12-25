@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -269,7 +270,52 @@ function absUrl(routeOrPath = '/') {
   return `${SITE_URL}${routeOrPath.startsWith('/') ? routeOrPath : `/${routeOrPath}`}`;
 }
 
+const OG_IMAGE_DIMENSIONS = {
+  '/images/seo/og-cover.jpg': { width: 1200, height: 630 },
+  '/images/prod4/2.webp': { width: 1170, height: 963 },
+  '/images/prod5/hero.png': { width: 2000, height: 1310 },
+  '/images/prod6/hero.png': { width: 1600, height: 900 },
+  '/images/prod7/outdoor-kiosk.png': { width: 682, height: 495 },
+  '/images/prod3/1.jpg': { width: 1000, height: 1000 },
+  '/images/prod2/1.png': { width: 430, height: 450 },
+  '/images/prod1/1.png': { width: 430, height: 450 },
+  '/images/blog/viewing-distance.jpg': { width: 1024, height: 796 },
+};
+
+function detectMimeFromBuffer(buf, fallbackMime) {
+  if (buf && buf.length >= 12) {
+    if (
+      buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 &&
+      buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50
+    ) {
+      return 'image/webp';
+    }
+    if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+      return 'image/png';
+    }
+    if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+      return 'image/jpeg';
+    }
+  }
+  return fallbackMime;
+}
+
 function getImageMime(url = '') {
+  try {
+    const pathname = new URL(url, SITE_URL).pathname;
+    const rel = path.normalize(pathname).replace(/^(\.\.(\/|\\|$))+/, '').replace(/^\/+/, '');
+    const full = path.resolve(__dirname, rel);
+    if (full.startsWith(__dirname + path.sep) && fs.existsSync(full)) {
+      const fd = fs.openSync(full, 'r');
+      const header = Buffer.alloc(12);
+      fs.readSync(fd, header, 0, 12, 0);
+      fs.closeSync(fd);
+      const detected = detectMimeFromBuffer(header, null);
+      if (detected) return detected;
+    }
+  } catch {
+    // Fallback to extension below
+  }
   const lower = url.toLowerCase();
   if (lower.endsWith('.png')) return 'image/png';
   if (lower.endsWith('.webp')) return 'image/webp';
@@ -277,11 +323,21 @@ function getImageMime(url = '') {
   return 'image/jpeg';
 }
 
+function getOgImageDimensions(url = '') {
+  try {
+    const pathname = new URL(url, SITE_URL).pathname;
+    return OG_IMAGE_DIMENSIONS[pathname] || null;
+  } catch {
+    return null;
+  }
+}
+
 function buildNavLinks() {
   return [
     ...PRODUCTS.map((p) => `<li><a href="/products/${p.slug}">${escapeHtml(p.name)}</a></li>`),
     '<li><a href="/about">About EzzyVUE</a></li>',
     '<li><a href="/blogs">LED Screen Blog &amp; Guides</a></li>',
+    '<li><a href="/led-wall-calculator">LED Wall Calculator</a></li>',
   ].join('');
 }
 
@@ -541,9 +597,20 @@ function renderHtml(routeSeo) {
     /<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/>/i,
     `<meta property="og:image:alt" content="${escapeHtml(routeSeo.imageAlt)}" />`
   );
-  if (routeSeo.image !== BRAND.defaultImage) {
-    html = html.replace(/\s*<meta\s+property="og:image:width"\s+content="[^"]*"\s*\/>/i, '');
-    html = html.replace(/\s*<meta\s+property="og:image:height"\s+content="[^"]*"\s*\/>/i, '');
+  const ogDims = getOgImageDimensions(routeSeo.image);
+  html = html.replace(/\s*<meta\s+property="og:image:width"\s+content="[^"]*"\s*\/>/i, '');
+  html = html.replace(/\s*<meta\s+property="og:image:height"\s+content="[^"]*"\s*\/>/i, '');
+  if (ogDims) {
+    html = html.replace(
+      /(<meta\s+property="og:image:type"\s+content="[^"]*"\s*\/>)/i,
+      `$1\n  <meta property="og:image:width" content="${ogDims.width}" />\n  <meta property="og:image:height" content="${ogDims.height}" />`
+    );
+  }
+  if (routeSeo.ogType === 'product') {
+    html = html.replace(
+      /(<meta\s+property="og:url"\s+content="[^"]*"\s*\/>)/i,
+      `$1\n  <meta property="product:brand" content="${escapeHtml(BRAND.name)}" />\n  <meta property="product:availability" content="in stock" />\n  <meta property="product:price:currency" content="AED" />`
+    );
   }
   html = html.replace(
     /<meta\s+name="twitter:title"\s+content="[\s\S]*?"\s*\/>/i,
@@ -578,16 +645,34 @@ function renderHtml(routeSeo) {
   return html;
 }
 
-function sendBuffer(req, res, statusCode, headers, body, ext) {
+function sendBuffer(req, res, statusCode, headers, body, ext, mtime = null) {
   const acceptEncoding = String(req.headers['accept-encoding'] || '');
   const canGzip = COMPRESSIBLE_EXTS.has(ext) && body.length > 512 && acceptEncoding.includes('gzip');
+  const etag = `W/"${body.length}-${crypto.createHash('sha1').update(body).digest('hex').slice(0, 12)}"`;
 
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('ETag', etag);
+  if (mtime) {
+    res.setHeader('Last-Modified', mtime.toUTCString());
+  }
 
   for (const [key, value] of Object.entries(headers)) {
     res.setHeader(key, value);
+  }
+
+  // Conditional request support (304 Not Modified) for crawl efficiency
+  const ifNoneMatch = req.headers['if-none-match'];
+  const ifModifiedSince = req.headers['if-modified-since'];
+  if (
+    statusCode === 200 &&
+    ((ifNoneMatch && ifNoneMatch === etag) ||
+      (!ifNoneMatch && ifModifiedSince && mtime && mtime.getTime() <= new Date(ifModifiedSince).getTime() + 1000))
+  ) {
+    res.writeHead(304);
+    return res.end();
   }
 
   if (canGzip) {
@@ -678,6 +763,7 @@ const server = http.createServer((req, res) => {
   if (rawPathname === '/led-wall-calculator') {
     const calcPath = path.join(__dirname, 'led-wall-calculator', 'index.html');
     if (fs.existsSync(calcPath)) {
+      const stat = fs.statSync(calcPath);
       const body = fs.readFileSync(calcPath);
       return sendBuffer(
         req,
@@ -685,7 +771,8 @@ const server = http.createServer((req, res) => {
         200,
         { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' },
         body,
-        '.html'
+        '.html',
+        stat.mtime
       );
     }
   }
@@ -697,21 +784,25 @@ const server = http.createServer((req, res) => {
       const stat = fs.statSync(candidatePath);
       if (stat.isFile()) {
         const ext = path.extname(candidatePath).toLowerCase();
-        const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+        const body = fs.readFileSync(candidatePath);
+        const baseMime = MIME_TYPES[ext] || 'application/octet-stream';
+        const contentType = baseMime.startsWith('image/') && ext !== '.svg' && ext !== '.ico'
+          ? detectMimeFromBuffer(body, baseMime)
+          : baseMime;
         let cacheControl = 'public, max-age=3600';
         if (normalizedRel.startsWith('assets/')) {
           cacheControl = 'public, max-age=31536000, immutable';
         } else if (normalizedRel.startsWith('images/') || normalizedRel.startsWith('icons/')) {
           cacheControl = 'public, max-age=604800';
         }
-        const body = fs.readFileSync(candidatePath);
         return sendBuffer(
           req,
           res,
           200,
           { 'Content-Type': contentType, 'Cache-Control': cacheControl },
           body,
-          ext
+          ext,
+          stat.mtime
         );
       }
     }

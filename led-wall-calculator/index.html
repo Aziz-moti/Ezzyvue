@@ -25,6 +25,7 @@
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="theme-color" content="#020617" />
+  <meta name="format-detection" content="telephone=yes" />
   <meta name="geo.region" content="AE-DU" />
   <meta name="geo.placename" content="Dubai" />
 
@@ -45,7 +46,10 @@
   <meta property="og:image" content="https://www.ezzyvue.com/images/prod5/hero.png" />
   <meta property="og:image:secure_url" content="https://www.ezzyvue.com/images/prod5/hero.png" />
   <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="2000" />
+  <meta property="og:image:height" content="1310" />
   <meta property="og:image:alt" content="EzzyVUE LED Wall Calculator for planning LED display size and resolution" />
+  <link rel="preload" as="image" href="/images/prod5/hero.png" />
 
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="LED Wall Calculator | Screen Size &amp; Resolution – EzzyVUE" />
@@ -64,9 +68,20 @@
           "@type": "WebApplication",
           "name": "EzzyVUE LED Wall Calculator",
           "url": "https://www.ezzyvue.com/led-wall-calculator",
+          "image": "https://www.ezzyvue.com/images/prod5/hero.png",
+          "inLanguage": "en-AE",
           "applicationCategory": "UtilitiesApplication",
           "operatingSystem": "All",
+          "browserRequirements": "Requires JavaScript enabled",
           "description": "Calculate LED wall resolution, pixel count, screen area, diagonal size, and module or cabinet estimates for indoor and outdoor LED displays.",
+          "featureList": [
+            "Landscape and Portrait orientation toggle",
+            "Indoor and Outdoor environment brightness guidance",
+            "Unit conversion between mm, cm, meters, and feet",
+            "Preset pixel pitches from P0.9 to P10 plus custom pitch input",
+            "Optional LED module and cabinet quantity estimates",
+            "Downloadable branded A4 Landscape PDF specification sheet"
+          ],
           "provider": {
             "@type": "Organization",
             "name": "EZZY VUE DISPLAY SYSTEMS TRADING L.L.C",
@@ -157,6 +172,9 @@
             <img
               src="/images/logoezzy.svg"
               alt="EzzyVUE"
+              width="792"
+              height="612"
+              decoding="async"
               class="block h-28 w-auto max-w-[185px] object-contain sm:max-w-[220px] lg:max-w-[255px]"
             />
           </a>
@@ -237,7 +255,7 @@
     <main>
       <!-- Hero Section -->
       <section class="led-hero relative overflow-hidden text-white">
-        <img src="/images/prod5/hero.png" alt="LED video wall display background" class="calc-hero-bg-img" />
+        <img src="/images/prod5/hero.png" alt="LED video wall display background" width="2000" height="1310" fetchpriority="high" decoding="async" class="calc-hero-bg-img" />
         <div class="absolute inset-0 led-grid opacity-30"></div>
         <div class="absolute inset-0 led-dot-matrix opacity-20"></div>
         <div class="led-aurora -left-48 top-8"></div>
