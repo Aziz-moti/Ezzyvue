@@ -16,12 +16,14 @@
   };
 
   const DEFAULTS = {
-    width: 4,
-    height: 2,
+    screenLabel: 'Main Display Wall',
+    width: 4.8,
+    height: 2.7,
     unit: 'm',
-    pitch: 2.5,
+    pitch: 1.86,
     orientation: 'landscape',
     environment: 'indoor',
+    lockDim: 'w',
     moduleW: '',
     moduleH: '',
     cabinetW: '',
@@ -38,10 +40,20 @@
     backToTop: document.getElementById('calcBackToTop'),
 
     form: document.getElementById('ledCalculatorForm'),
+    screenLabel: document.getElementById('screenLabel'),
+    stageProjectTitle: document.getElementById('stageProjectTitle'),
     width: document.getElementById('screenWidth'),
     height: document.getElementById('screenHeight'),
     unit: document.getElementById('measurementUnit'),
+    lockWidthBtn: document.getElementById('lockWidthBtn'),
+    lockHeightBtn: document.getElementById('lockHeightBtn'),
+    ratioBtns: Array.from(document.querySelectorAll('.cfg-ratio-btn')),
+    customRatioW: document.getElementById('customRatioW'),
+    customRatioH: document.getElementById('customRatioH'),
+    applyCustomRatioBtn: document.getElementById('applyCustomRatioBtn'),
+
     pitchButtons: Array.from(document.querySelectorAll('.calc-pitch-btn')),
+    pitchEnvLabel: document.getElementById('pitchEnvLabel'),
     orientButtons: Array.from(document.querySelectorAll('.calc-orient-btn')),
     envButtons: Array.from(document.querySelectorAll('.calc-env-btn')),
     customPitch: document.getElementById('customPixelPitch'),
@@ -55,42 +67,65 @@
     calcBtn: document.getElementById('calculateNowBtn'),
     resetBtn: document.getElementById('resetCalcBtn'),
     pdfBtn: document.getElementById('downloadPdfBtn'),
-    presetBtns: Array.from(document.querySelectorAll('.calc-hero-preset')),
     errorBox: document.getElementById('calcError'),
+
+    zoomInBtn: document.getElementById('zoomInBtn'),
+    zoomOutBtn: document.getElementById('zoomOutBtn'),
+    zoomResetBtn: document.getElementById('zoomResetBtn'),
+    vizScaleText: document.getElementById('vizScaleText'),
+    vizZoomLayer: document.getElementById('vizZoomLayer'),
+    vizResolutionTop: document.getElementById('vizResolutionTop'),
+    vizWidthPill: document.getElementById('vizWidthPill'),
+    vizHeightPill: document.getElementById('vizHeightPill'),
+    vizModuleGrid: document.getElementById('vizModuleGrid'),
+    vizTotalArea: document.getElementById('vizTotalArea'),
+
+    previewScreen: document.getElementById('previewScreen'),
+    previewGrid: document.getElementById('previewGrid'),
+    previewDenseLabel: document.getElementById('previewDenseLabel'),
+    previewDenseCount: document.getElementById('previewDenseCount'),
 
     resHero: document.getElementById('resultsHeroCard'),
     resResolutionMain: document.getElementById('resResolutionMain'),
+    resHorizPxHero: document.getElementById('resHorizPxHero'),
+    resVertPxHero: document.getElementById('resVertPxHero'),
+    resMegapixels: document.getElementById('resMegapixels'),
     resOrientBadge: document.getElementById('resOrientBadge'),
     resEnvBadge: document.getElementById('resEnvBadge'),
     resPitchBadge: document.getElementById('resPitchBadge'),
     resAspectRatio: document.getElementById('resAspectRatio'),
+    resViewingDistTop: document.getElementById('resViewingDistTop'),
     resViewingDist: document.getElementById('resViewingDist'),
     resBrightness: document.getElementById('resBrightness'),
+    resUseNote: document.getElementById('resUseNote'),
     resDensity: document.getElementById('resDensity'),
 
-    previewScreen: document.getElementById('previewScreen'),
-    previewGrid: document.getElementById('previewGrid'),
-    previewDimText: document.getElementById('previewDimText'),
-    previewResText: document.getElementById('previewResText'),
+    widthUnitTag: document.getElementById('widthUnitTag'),
+    heightUnitTag: document.getElementById('heightUnitTag'),
+    pitchHint: document.getElementById('pitchHint'),
+    quickPresetBtns: Array.from(document.querySelectorAll('.calc-quick-btn[data-w]')),
+    sizeFillBtns: Array.from(document.querySelectorAll('.calc-size-fill')),
+    copySummaryBtn: document.getElementById('copySummaryBtn'),
+    whatsappQuoteBtn: document.getElementById('whatsappQuoteBtn'),
 
     resWidth: document.getElementById('resWidth'),
-    resWidthSub: document.getElementById('resWidthSub'),
+    resWidthUnit: document.getElementById('resWidthUnit'),
     resHeight: document.getElementById('resHeight'),
-    resHeightSub: document.getElementById('resHeightSub'),
-    resHorizPx: document.getElementById('resHorizPx'),
-    resVertPx: document.getElementById('resVertPx'),
-    resTotalRes: document.getElementById('resTotalRes'),
-    resArea: document.getElementById('resArea'),
+    resHeightUnit: document.getElementById('resHeightUnit'),
     resAreaSub: document.getElementById('resAreaSub'),
     resDiagonal: document.getElementById('resDiagonal'),
     resDiagonalSub: document.getElementById('resDiagonalSub'),
-    resTotalPixels: document.getElementById('resTotalPixels'),
     resPitchVal: document.getElementById('resPitchVal'),
 
-    resModulesCard: document.getElementById('resModulesCard'),
+    resAvgPower: document.getElementById('resAvgPower'),
+    resMaxPower: document.getElementById('resMaxPower'),
+    resPsuCount: document.getElementById('resPsuCount'),
+    resRecvCards: document.getElementById('resRecvCards'),
+    resPowerCables: document.getElementById('resPowerCables'),
+    resCtrlPorts: document.getElementById('resCtrlPorts'),
+
     resModulesVal: document.getElementById('resModulesVal'),
     resModulesSub: document.getElementById('resModulesSub'),
-    resCabinetsCard: document.getElementById('resCabinetsCard'),
     resCabinetsVal: document.getElementById('resCabinetsVal'),
     resCabinetsSub: document.getElementById('resCabinetsSub'),
 
@@ -100,7 +135,22 @@
   let activePitch = DEFAULTS.pitch;
   let activeOrientation = DEFAULTS.orientation;
   let activeEnvironment = DEFAULTS.environment;
+  let lockedDim = DEFAULTS.lockDim;
+  let prevUnit = DEFAULTS.unit;
+  let zoomScale = 1;
   let lastResult = null;
+
+  function getPitchRecommendation(pitchMm, env) {
+    if (env === 'outdoor' || pitchMm >= 4) {
+      if (pitchMm >= 6) return 'outdoor billboards, building wraps, stadiums, and long-distance viewing';
+      return 'high-brightness outdoor signage, facades, and large public displays';
+    }
+    if (pitchMm <= 1.25) return 'executive boardrooms, luxury showrooms, and ultra-sharp close-up viewing';
+    if (pitchMm <= 1.6) return 'control rooms, broadcast studios, and high-detail indoor video walls';
+    if (pitchMm <= 2.1) return 'corporate lobbies, hospitality interiors, and commercial displays';
+    if (pitchMm <= 2.6) return 'retail storefronts, conference rooms, and commercial indoor walls';
+    return 'larger indoor walls, malls, exhibition halls, and event stages';
+  }
 
   function setOrientationActive(orient) {
     activeOrientation = orient === 'portrait' ? 'portrait' : 'landscape';
@@ -111,6 +161,26 @@
     });
   }
 
+  function filterPitchOptionsForEnv(env) {
+    if (els.pitchEnvLabel) {
+      els.pitchEnvLabel.textContent = env === 'outdoor' ? 'Outdoor Options' : 'Indoor Options';
+    }
+    let currentVisible = false;
+    let firstVisiblePitch = null;
+    els.pitchButtons.forEach((btn) => {
+      const btnEnv = btn.getAttribute('data-env') || 'both';
+      const show = btnEnv === 'both' || btnEnv === env;
+      btn.hidden = !show;
+      const pVal = parseFloat(btn.getAttribute('data-pitch'));
+      if (show && firstVisiblePitch === null) firstVisiblePitch = pVal;
+      if (show && Math.abs(pVal - activePitch) < 0.0001) currentVisible = true;
+    });
+    if (!currentVisible && !els.customPitch.value.trim() && firstVisiblePitch !== null) {
+      activePitch = env === 'outdoor' ? 4 : 1.86;
+    }
+    setPitchActive(activePitch);
+  }
+
   function setEnvironmentActive(env) {
     activeEnvironment = env === 'outdoor' ? 'outdoor' : 'indoor';
     els.envButtons.forEach((btn) => {
@@ -118,6 +188,48 @@
       btn.classList.toggle('is-active', matched);
       btn.setAttribute('aria-pressed', String(matched));
     });
+    filterPitchOptionsForEnv(activeEnvironment);
+  }
+
+  function setLockDim(dim) {
+    lockedDim = dim === 'h' ? 'h' : 'w';
+    if (els.lockWidthBtn) {
+      els.lockWidthBtn.classList.toggle('is-locked', lockedDim === 'w');
+      els.lockWidthBtn.setAttribute('aria-pressed', String(lockedDim === 'w'));
+    }
+    if (els.lockHeightBtn) {
+      els.lockHeightBtn.classList.toggle('is-locked', lockedDim === 'h');
+      els.lockHeightBtn.setAttribute('aria-pressed', String(lockedDim === 'h'));
+    }
+    if (els.width) els.width.classList.toggle('is-locked', lockedDim === 'w');
+    if (els.height) els.height.classList.toggle('is-locked', lockedDim === 'h');
+  }
+
+  function applyAspectRatio(ratioValue) {
+    if (!Number.isFinite(ratioValue) || ratioValue <= 0) return;
+    const dec = els.unit.value === 'mm' ? 0 : els.unit.value === 'cm' ? 1 : 2;
+    const w = Number(els.width.value);
+    const h = Number(els.height.value);
+    if (lockedDim === 'w' && Number.isFinite(w) && w > 0) {
+      els.height.value = String(Number((w / ratioValue).toFixed(dec)));
+    } else if (lockedDim === 'h' && Number.isFinite(h) && h > 0) {
+      els.width.value = String(Number((h * ratioValue).toFixed(dec)));
+    } else {
+      const base = Number.isFinite(w) && w > 0 ? w : 4.8;
+      els.width.value = String(base);
+      els.height.value = String(Number((base / ratioValue).toFixed(dec)));
+    }
+    calculate(true);
+  }
+
+  function updateZoom(nextScale) {
+    zoomScale = Math.max(0.4, Math.min(2.2, Number(nextScale.toFixed(2))));
+    if (els.vizZoomLayer) {
+      els.vizZoomLayer.style.transform = `scale(${zoomScale})`;
+    }
+    if (els.vizScaleText) {
+      els.vizScaleText.textContent = `Scale: ${Math.round(zoomScale * 100)}%`;
+    }
   }
 
   if (els.year) {
@@ -184,7 +296,7 @@
       els.optionalBody.hidden = !isHidden;
       els.optionalToggle.setAttribute('aria-expanded', String(isHidden));
       if (els.optionalArrow) {
-        els.optionalArrow.textContent = isHidden ? 'Hide' : 'Configure';
+        els.optionalArrow.textContent = isHidden ? 'Hide' : 'Customize';
       }
     });
   }
@@ -258,9 +370,20 @@
     activePitch = pitchVal;
     els.pitchButtons.forEach((btn) => {
       const btnVal = parseFloat(btn.getAttribute('data-pitch'));
-      const matched = Math.abs(btnVal - pitchVal) < 0.0001 && !els.customPitch.value.trim();
+      const matched = !btn.hidden && Math.abs(btnVal - pitchVal) < 0.0001 && !els.customPitch.value.trim();
       btn.classList.toggle('is-active', matched);
       btn.setAttribute('aria-pressed', String(matched));
+    });
+  }
+
+  function syncRatioPresetHighlight(widthM, heightM) {
+    const cur = widthM / heightM;
+    els.ratioBtns.forEach((btn) => {
+      const rw = parseFloat(btn.getAttribute('data-rw'));
+      const rh = parseFloat(btn.getAttribute('data-rh'));
+      const target = rw / rh;
+      const matched = Math.abs(cur - target) / target <= 0.03;
+      btn.classList.toggle('is-active', matched);
     });
   }
 
@@ -272,6 +395,53 @@
       throw { message: `${label} must be a positive number greater than 0.`, input };
     }
     return val;
+  }
+
+  function getEffectiveModuleSize(rawW, rawH, orientation) {
+    const big = Math.max(rawW, rawH);
+    const small = Math.min(rawW, rawH);
+    if (rawW === rawH) return { modW: rawW, modH: rawH };
+    return orientation === 'portrait'
+      ? { modW: small, modH: big }
+      : { modW: big, modH: small };
+  }
+
+  function computeSpecEstimates(res) {
+    const baseW = res.modules ? res.modules.rawW : 320;
+    const baseH = res.modules ? res.modules.rawH : 160;
+    const { modW, modH } = getEffectiveModuleSize(baseW, baseH, res.orientation);
+    const modCols = Math.max(1, Math.ceil(res.widthMm / modW));
+    const modRows = Math.max(1, Math.ceil(res.heightMm / modH));
+    const modTotal = modCols * modRows;
+
+    const avgPerSqM = res.environment === 'outdoor' ? 450 : 390;
+    const maxPerSqM = res.environment === 'outdoor' ? 900 : 780;
+    const avgWatts = Math.round(res.areaSqM * avgPerSqM);
+    const maxWatts = Math.round(res.areaSqM * maxPerSqM);
+    const maxKw = maxWatts / 1000;
+
+    const psuCount = Math.max(1, Math.ceil(maxWatts / 225));
+    const recvCards = Math.max(1, Math.max(Math.ceil(res.totalPixels / 262144), Math.ceil(modTotal / 9)));
+    const powerCables = Math.max(1, Math.ceil(maxWatts / 3500));
+    const controllerPorts = Math.max(1, Math.ceil(res.totalPixels / 650000));
+    const megapixels = res.totalPixels / 1_000_000;
+
+    return {
+      modCols,
+      modRows,
+      modTotal,
+      modW,
+      modH,
+      avgWatts,
+      maxWatts,
+      maxKw,
+      psuCount,
+      recvCards,
+      powerCables,
+      controllerPorts,
+      megapixels,
+      isCustomModules: Boolean(res.modules),
+    };
   }
 
   function calculate(pulse = false) {
@@ -338,7 +508,6 @@
       return null;
     }
 
-    // Core calculation formulas
     const widthMm = widthRaw * factor;
     const heightMm = heightRaw * factor;
     const widthM = widthMm / 1000;
@@ -357,27 +526,26 @@
     const minViewM = pitchMm * 1;
     const optViewM = pitchMm * 2;
 
-    // Optional module estimates
     let modules = null;
     if (modW && modH) {
-      const cols = Math.ceil(widthMm / modW);
-      const rows = Math.ceil(heightMm / modH);
+      const eff = getEffectiveModuleSize(modW, modH, activeOrientation);
+      const cols = Math.ceil(widthMm / eff.modW);
+      const rows = Math.ceil(heightMm / eff.modH);
       modules = {
-        modW,
-        modH,
+        rawW: modW,
+        rawH: modH,
+        modW: eff.modW,
+        modH: eff.modH,
         cols,
         rows,
         total: cols * rows,
-        exactW: widthMm / modW,
-        exactH: heightMm / modH,
-        fitWidthM: (cols * modW) / 1000,
-        fitHeightM: (rows * modH) / 1000,
-        pxPerModW: Math.round(modW / pitchMm),
-        pxPerModH: Math.round(modH / pitchMm),
+        fitWidthM: (cols * eff.modW) / 1000,
+        fitHeightM: (rows * eff.modH) / 1000,
+        pxPerModW: Math.round(eff.modW / pitchMm),
+        pxPerModH: Math.round(eff.modH / pitchMm),
       };
     }
 
-    // Optional cabinet estimates
     let cabinets = null;
     if (cabW && cabH) {
       const cols = Math.ceil(widthMm / cabW);
@@ -395,7 +563,10 @@
       };
     }
 
+    const screenTitle = (els.screenLabel && els.screenLabel.value.trim()) || DEFAULTS.screenLabel;
+
     const result = {
+      screenLabel: screenTitle,
       widthInput: widthRaw,
       heightInput: heightRaw,
       unit,
@@ -405,7 +576,7 @@
       widthM,
       heightM,
       pitchMm,
-      orientation: heightM > widthM ? 'portrait' : 'landscape',
+      orientation: activeOrientation,
       environment: activeEnvironment,
       brightnessNote: activeEnvironment === 'outdoor' ? '4,500 – 6,500 nits (IP65)' : '800 – 1,200 nits',
       horizPx,
@@ -424,88 +595,140 @@
       cabinets,
     };
 
-    setOrientationActive(result.orientation);
+    syncRatioPresetHighlight(widthM, heightM);
     lastResult = result;
     renderResults(result, pulse);
     return result;
   }
 
-  function renderResults(res, pulse) {
-    els.resResolutionMain.textContent = `${fmtInt(res.horizPx)} × ${fmtInt(res.vertPx)} px`;
-    if (els.resOrientBadge) {
-      els.resOrientBadge.textContent = res.orientation === 'portrait' ? 'Portrait' : 'Landscape';
-    }
-    if (els.resEnvBadge) {
-      els.resEnvBadge.textContent = res.environment === 'outdoor' ? 'Outdoor' : 'Indoor';
-    }
-    els.resPitchBadge.textContent = `P${fmtDec(res.pitchMm, 2)}`;
-    els.resAspectRatio.textContent = res.aspectRatio;
-    els.resViewingDist.textContent = `${fmtDec(res.minViewM, 1)} – ${fmtDec(res.optViewM, 1)} m`;
-    if (els.resBrightness) {
-      els.resBrightness.textContent = res.brightnessNote;
-    }
-    els.resDensity.textContent = `${fmtInt(res.pixelDensity)} px/m²`;
+  function renderVisualizerGrid(res, est) {
+    if (!els.previewScreen || !els.previewGrid) return;
 
-    els.resWidth.textContent = `${fmtDec(res.widthInput, 2)} ${res.unitLabel}`;
-    els.resWidthSub.textContent = `${fmtDec(res.widthM, 2)} m · ${fmtInt(res.widthMm)} mm`;
-
-    els.resHeight.textContent = `${fmtDec(res.heightInput, 2)} ${res.unitLabel}`;
-    els.resHeightSub.textContent = `${fmtDec(res.heightM, 2)} m · ${fmtInt(res.heightMm)} mm`;
-
-    els.resHorizPx.textContent = `${fmtInt(res.horizPx)} px`;
-    els.resVertPx.textContent = `${fmtInt(res.vertPx)} px`;
-    els.resTotalRes.textContent = `${fmtInt(res.horizPx)} × ${fmtInt(res.vertPx)}`;
-
-    els.resArea.textContent = `${fmtDec(res.areaSqM, 2)} m²`;
-    els.resAreaSub.textContent = `${fmtDec(res.areaSqFt, 1)} sq ft`;
-
-    els.resDiagonal.textContent = `${fmtDec(res.diagonalM, 2)} m`;
-    els.resDiagonalSub.textContent = `${fmtDec(res.diagonalIn, 1)}" · ${fmtDec(res.diagonalFt, 2)} ft`;
-
-    els.resTotalPixels.textContent = fmtInt(res.totalPixels);
-    els.resPitchVal.textContent = `P${fmtDec(res.pitchMm, 2)} (${fmtDec(res.pitchMm, 2)} mm)`;
-
-    // Update module estimate card
-    if (res.modules) {
-      els.resModulesVal.textContent = `${fmtInt(res.modules.total)} modules`;
-      els.resModulesSub.textContent = `${res.modules.cols} wide × ${res.modules.rows} high · ${fmtInt(res.modules.pxPerModW)}×${fmtInt(res.modules.pxPerModH)} px/mod (fits ${fmtDec(res.modules.fitWidthM, 2)} × ${fmtDec(res.modules.fitHeightM, 2)} m)`;
-    } else {
-      els.resModulesVal.textContent = 'Not configured';
-      els.resModulesSub.textContent = 'Add optional module width & height (e.g. 320 × 160 mm) to estimate count.';
-    }
-
-    // Update cabinet estimate card
-    if (res.cabinets) {
-      els.resCabinetsVal.textContent = `${fmtInt(res.cabinets.total)} cabinets`;
-      els.resCabinetsSub.textContent = `${res.cabinets.cols} wide × ${res.cabinets.rows} high · ${fmtInt(res.cabinets.pxPerCabW)}×${fmtInt(res.cabinets.pxPerCabH)} px/cab (fits ${fmtDec(res.cabinets.fitWidthM, 2)} × ${fmtDec(res.cabinets.fitHeightM, 2)} m)`;
-    } else {
-      els.resCabinetsVal.textContent = 'Not configured';
-      els.resCabinetsSub.textContent = 'Add optional cabinet width & height (e.g. 640 × 480 mm) to estimate count.';
-    }
-
-    // Update proportional screen preview
-    const maxW = 320;
-    const maxH = 148;
+    const isWide = window.innerWidth >= 1280;
+    const isMobile = window.innerWidth < 640;
+    const maxW = isMobile ? Math.max(190, window.innerWidth - 135) : isWide ? 560 : 420;
+    const maxH = isMobile ? 190 : isWide ? 310 : 250;
     const ratio = res.widthM / res.heightM;
+
     let drawW = maxW;
     let drawH = drawW / ratio;
     if (drawH > maxH) {
       drawH = maxH;
       drawW = drawH * ratio;
     }
-    drawW = Math.max(drawW, 88);
-    drawH = Math.max(drawH, 54);
+    drawW = Math.max(drawW, 92);
+    drawH = Math.max(drawH, 68);
+
     els.previewScreen.style.width = `${drawW.toFixed(0)}px`;
     els.previewScreen.style.height = `${drawH.toFixed(0)}px`;
-    els.previewDimText.textContent = `${fmtDec(res.widthM, 2)} m × ${fmtDec(res.heightM, 2)} m`;
-    els.previewResText.textContent = `${fmtInt(res.horizPx)} × ${fmtInt(res.vertPx)} px`;
 
-    // Show module or cabinet grid lines on preview
-    const gridCols = res.cabinets ? res.cabinets.cols : res.modules ? Math.min(res.modules.cols, 24) : 4;
-    const gridRows = res.cabinets ? res.cabinets.rows : res.modules ? Math.min(res.modules.rows, 16) : 2;
-    els.previewGrid.style.backgroundImage =
-      'linear-gradient(to right, rgba(125,211,252,0.55) 1px, transparent 1px), linear-gradient(to bottom, rgba(125,211,252,0.55) 1px, transparent 1px)';
-    els.previewGrid.style.backgroundSize = `${100 / Math.max(gridCols, 1)}% ${100 / Math.max(gridRows, 1)}%`;
+    const gridCols = res.cabinets ? res.cabinets.cols : est.modCols;
+    const gridRows = res.cabinets ? res.cabinets.rows : est.modRows;
+    const totalCells = gridCols * gridRows;
+
+    if (totalCells <= 900) {
+      els.previewGrid.style.gridTemplateColumns = `repeat(${Math.max(1, gridCols)}, 1fr)`;
+      els.previewGrid.style.gridTemplateRows = `repeat(${Math.max(1, gridRows)}, 1fr)`;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < totalCells; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'viz-mod-cell';
+        frag.appendChild(cell);
+      }
+      els.previewGrid.replaceChildren(frag);
+      if (els.previewDenseLabel) els.previewDenseLabel.hidden = true;
+    } else {
+      els.previewGrid.replaceChildren();
+      els.previewGrid.style.gridTemplateColumns = '1fr';
+      els.previewGrid.style.gridTemplateRows = '1fr';
+      if (els.previewDenseLabel) els.previewDenseLabel.hidden = false;
+      if (els.previewDenseCount) {
+        els.previewDenseCount.textContent = `${fmtInt(totalCells)} ${res.cabinets ? 'cabinets' : 'modules'}`;
+      }
+    }
+
+    if (els.vizWidthPill) els.vizWidthPill.textContent = `${fmtDec(res.widthM, 2)} m`;
+    if (els.vizHeightPill) els.vizHeightPill.textContent = `${fmtDec(res.heightM, 2)} m`;
+    if (els.vizModuleGrid) els.vizModuleGrid.textContent = `${est.modCols}W × ${est.modRows}H`;
+    if (els.vizTotalArea) els.vizTotalArea.textContent = `${fmtDec(res.areaSqM, 2)} m²`;
+    if (els.vizResolutionTop) els.vizResolutionTop.textContent = `${fmtInt(res.horizPx)} × ${fmtInt(res.vertPx)}`;
+  }
+
+  function renderResults(res, pulse) {
+    const est = computeSpecEstimates(res);
+    const useText = getPitchRecommendation(res.pitchMm, res.environment);
+
+    if (els.stageProjectTitle) els.stageProjectTitle.textContent = res.screenLabel;
+    if (els.resResolutionMain) els.resResolutionMain.textContent = `${fmtInt(res.horizPx)} × ${fmtInt(res.vertPx)} px`;
+    if (els.resHorizPxHero) els.resHorizPxHero.textContent = fmtInt(res.horizPx);
+    if (els.resVertPxHero) els.resVertPxHero.textContent = fmtInt(res.vertPx);
+    if (els.resMegapixels) els.resMegapixels.textContent = `${est.megapixels.toFixed(2)} Megapixels`;
+
+    if (els.resOrientBadge) els.resOrientBadge.textContent = res.orientation === 'portrait' ? 'Portrait' : 'Landscape';
+    if (els.resEnvBadge) els.resEnvBadge.textContent = res.environment === 'outdoor' ? 'Outdoor' : 'Indoor';
+    if (els.resPitchBadge) els.resPitchBadge.textContent = `P${fmtDec(res.pitchMm, 2)}`;
+    if (els.resAspectRatio) els.resAspectRatio.textContent = res.aspectRatio;
+    if (els.resViewingDistTop) els.resViewingDistTop.textContent = `View: ${fmtDec(res.minViewM, 1)} – ${fmtDec(res.optViewM, 1)} m`;
+    if (els.resViewingDist) els.resViewingDist.textContent = `Best view: ${fmtDec(res.minViewM, 1)} – ${fmtDec(res.optViewM, 1)} m`;
+    if (els.resBrightness) els.resBrightness.textContent = res.brightnessNote;
+    if (els.resDensity) els.resDensity.textContent = `${fmtInt(res.pixelDensity)} px/m²`;
+    if (els.resPitchVal) els.resPitchVal.textContent = `Pitch: P${fmtDec(res.pitchMm, 2)}`;
+
+    if (els.resWidth) els.resWidth.textContent = fmtDec(res.widthInput, 2);
+    if (els.resHeight) els.resHeight.textContent = fmtDec(res.heightInput, 2);
+    if (els.resWidthUnit) els.resWidthUnit.textContent = res.unitLabel;
+    if (els.resHeightUnit) els.resHeightUnit.textContent = res.unitLabel;
+    if (els.widthUnitTag) els.widthUnitTag.textContent = res.unitLabel;
+    if (els.heightUnitTag) els.heightUnitTag.textContent = res.unitLabel;
+    if (els.resAreaSub) els.resAreaSub.textContent = `${fmtDec(res.areaSqM, 2)} m² total area · ${fmtDec(res.areaSqFt, 1)} sq ft`;
+
+    if (els.resModulesVal) els.resModulesVal.textContent = `${est.modCols} × ${est.modRows}`;
+    if (els.resModulesSub) {
+      els.resModulesSub.textContent = `${fmtInt(est.modTotal)} modules total (${est.modW}×${est.modH} mm${est.isCustomModules ? '' : ' est.'})`;
+    }
+
+    if (els.resAvgPower) els.resAvgPower.textContent = `${(est.avgWatts / 1000).toFixed(2)} kW`;
+    if (els.resMaxPower) els.resMaxPower.textContent = `${est.maxKw.toFixed(2)} kW`;
+    if (els.resPsuCount) els.resPsuCount.textContent = String(est.psuCount);
+    if (els.resRecvCards) els.resRecvCards.textContent = String(est.recvCards);
+    if (els.resPowerCables) els.resPowerCables.textContent = String(est.powerCables);
+    if (els.resCtrlPorts) els.resCtrlPorts.textContent = String(est.controllerPorts);
+
+    if (els.resDiagonal) els.resDiagonal.textContent = `${fmtDec(res.diagonalM, 2)} m`;
+    if (els.resDiagonalSub) els.resDiagonalSub.textContent = `${fmtDec(res.diagonalIn, 1)}" · ${fmtDec(res.diagonalFt, 2)} ft`;
+
+    if (els.resCabinetsVal && els.resCabinetsSub) {
+      if (res.cabinets) {
+        els.resCabinetsVal.textContent = `${res.cabinets.cols} × ${res.cabinets.rows}`;
+        els.resCabinetsSub.textContent = `${fmtInt(res.cabinets.total)} cabinets (${res.cabinets.cabW}×${res.cabinets.cabH} mm)`;
+      } else {
+        els.resCabinetsVal.textContent = 'Not set';
+        els.resCabinetsSub.textContent = 'Optional · configure in sidebar';
+      }
+    }
+
+    if (els.resUseNote) {
+      els.resUseNote.textContent = `Recommended for ${useText}.`;
+    }
+    if (els.pitchHint) {
+      els.pitchHint.textContent = `P${fmtDec(res.pitchMm, 2)} · Best viewed from ${fmtDec(res.minViewM, 1)} – ${fmtDec(res.optViewM, 1)} m · Ideal for ${useText}.`;
+    }
+
+    if (els.whatsappQuoteBtn) {
+      const lines = [
+        `Hello EzzyVUE, I would like a quote for: ${res.screenLabel}`,
+        `Size: ${fmtDec(res.widthM, 2)} m × ${fmtDec(res.heightM, 2)} m (${fmtDec(res.areaSqM, 2)} m²)`,
+        `Type: ${res.orientation === 'portrait' ? 'Portrait' : 'Landscape'} · ${res.environment === 'outdoor' ? 'Outdoor' : 'Indoor'}`,
+        `Pixel Pitch: P${fmtDec(res.pitchMm, 2)}`,
+        `Resolution: ${fmtInt(res.horizPx)} × ${fmtInt(res.vertPx)} px (${est.megapixels.toFixed(2)} MP)`,
+        `Modules: ${fmtInt(est.modTotal)} (${est.modCols}×${est.modRows})`,
+        `Est. Power: ${(est.avgWatts / 1000).toFixed(2)} kW avg / ${est.maxKw.toFixed(2)} kW max`,
+      ];
+      if (res.cabinets) lines.push(`Cabinets: ${fmtInt(res.cabinets.total)} (${res.cabinets.cols}×${res.cabinets.rows})`);
+      els.whatsappQuoteBtn.href = `https://wa.me/971558378610?text=${encodeURIComponent(lines.join('\n'))}`;
+    }
+
+    renderVisualizerGrid(res, est);
 
     if (pulse && els.resHero) {
       els.resHero.classList.remove('is-pulsing');
@@ -514,7 +737,7 @@
     }
   }
 
-  /* Load same-origin image for canvas embedding (never fails export if unavailable) */
+  /* Load same-origin image for PDF canvas */
   function loadImage(src) {
     return new Promise((resolve) => {
       const img = new Image();
@@ -524,49 +747,6 @@
     });
   }
 
-  /* Compute hardware & power engineering estimates for the specification sheet */
-  function computeSpecEstimates(res) {
-    const modW = res.modules ? res.modules.modW : 320;
-    const modH = res.modules ? res.modules.modH : 160;
-    const modCols = res.modules ? res.modules.cols : Math.max(1, Math.ceil(res.widthMm / modW));
-    const modRows = res.modules ? res.modules.rows : Math.max(1, Math.ceil(res.heightMm / modH));
-    const modTotal = modCols * modRows;
-
-    const avgPerSqM = res.environment === 'outdoor' ? 450 : 390;
-    const maxPerSqM = res.environment === 'outdoor' ? 900 : 780;
-    const avgWatts = Math.round(res.areaSqM * avgPerSqM);
-    const maxWatts = Math.round(res.areaSqM * maxPerSqM);
-    const maxKw = maxWatts / 1000;
-
-    // 300W power supplies sized with ~75% continuous derating safety margin
-    const psuCount = Math.max(1, Math.ceil(maxWatts / 225));
-    // Receiving cards (MRV412 ~262k px or ~9 modules per card)
-    const recvCards = Math.max(1, Math.max(Math.ceil(res.totalPixels / 262144), Math.ceil(modTotal / 9)));
-    // 2.5mm 3-core power cables rated 3500W per cable
-    const powerCables = Math.max(1, Math.ceil(maxWatts / 3500));
-    // Controller 600K-pixel Ethernet ports
-    const controllerPorts = Math.max(1, Math.ceil(res.totalPixels / 650000));
-    const megapixels = res.totalPixels / 1_000_000;
-
-    return {
-      modCols,
-      modRows,
-      modTotal,
-      modW,
-      modH,
-      avgWatts,
-      maxWatts,
-      maxKw,
-      psuCount,
-      recvCards,
-      powerCables,
-      controllerPorts,
-      megapixels,
-      isCustomModules: Boolean(res.modules),
-    };
-  }
-
-  /* Canvas rounded rectangle helper */
   function roundRectPath(ctx, x, y, w, h, r) {
     const rad = Math.min(r, w / 2, h / 2);
     ctx.beginPath();
@@ -582,7 +762,6 @@
     ctx.closePath();
   }
 
-  /* Wrap text cleanly inside maxWidth */
   function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
     const words = text.split(' ');
     let line = '';
@@ -600,7 +779,7 @@
     if (line) ctx.fillText(line, x, curY);
   }
 
-  /* Render crisp A4 Landscape Specification Sheet matching EzzyVUE reference layout */
+  /* Render crisp A4 Landscape Specification Sheet matching EzzyVUE theme */
   async function renderSpecSheetCanvas(res) {
     const W = 1684;
     const H = 1190;
@@ -610,19 +789,17 @@
     const ctx = canvas.getContext('2d');
 
     const est = computeSpecEstimates(res);
-    const fontFamily = 'Inter, ui-sans-serif, system-ui, -apple-system, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+    const fontFamily = 'ui-sans-serif, system-ui, -apple-system, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
-    // EzzyVUE website theme palette (matching assets/index-BrXG0sGF.css)
-    const ACCENT = '#38bdf8';       // --led-cyan
-    const ACCENT_BLUE = '#2563eb';  // --led-blue
-    const ACCENT_DARK = '#0284c7';  // readable sky-600 for text on white
-    const NAVY = '#020617';         // obsidian dark surface
+    const ACCENT = '#38bdf8';
+    const ACCENT_BLUE = '#2563eb';
+    const ACCENT_DARK = '#0284c7';
+    const NAVY = '#020617';
     const SLATE_TEXT = '#475569';
     const BORDER = '#cbd5e1';
     const CARD_BORDER = '#cfe3f5';
     const BG = '#f8fafc';
 
-    // Gradient helpers matching EzzyVUE .led-border-dark & buttons
     const makeAccentGradient = (x0, y0, x1, y1) => {
       const g = ctx.createLinearGradient(x0, y0, x1, y1);
       g.addColorStop(0, ACCENT);
@@ -637,19 +814,16 @@
       return g;
     };
 
-    // Page background
     ctx.fillStyle = BG;
     ctx.fillRect(0, 0, W, H);
 
-    const mx = 74; // horizontal margin
+    const mx = 74;
     const contentW = W - mx * 2;
 
-    // ─── HEADER SECTION ───
     const headerY = 58;
     const logoBoxW = 352;
     const logoBoxH = 128;
 
-    // Left Logo Card
     roundRectPath(ctx, mx, headerY, logoBoxW, logoBoxH, 20);
     ctx.fillStyle = '#ffffff';
     ctx.fill();
@@ -661,9 +835,7 @@
     if (logoImg && logoImg.naturalWidth > 0) {
       const padX = 36;
       const padY = 24;
-      const maxLW = logoBoxW - padX * 2;
-      const maxLH = logoBoxH - padY * 2;
-      const scale = Math.min(maxLW / logoImg.naturalWidth, maxLH / logoImg.naturalHeight);
+      const scale = Math.min((logoBoxW - padX * 2) / logoImg.naturalWidth, (logoBoxH - padY * 2) / logoImg.naturalHeight);
       const dw = logoImg.naturalWidth * scale;
       const dh = logoImg.naturalHeight * scale;
       ctx.drawImage(logoImg, mx + (logoBoxW - dw) / 2, headerY + (logoBoxH - dh) / 2, dw, dh);
@@ -676,7 +848,6 @@
       ctx.textAlign = 'left';
     }
 
-    // Vertical divider
     ctx.strokeStyle = BORDER;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -684,31 +855,33 @@
     ctx.lineTo(mx + logoBoxW + 30, headerY + logoBoxH - 20);
     ctx.stroke();
 
-    // Title block
     const titleX = mx + logoBoxW + 62;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = NAVY;
-    ctx.font = `800 34px ${fontFamily}`;
-    ctx.fillText('MAIN DISPLAY WALL', titleX, headerY + 58);
+    const headingText = (res.screenLabel || 'MAIN DISPLAY WALL').toUpperCase();
+    let headingSize = 34;
+    ctx.font = `800 ${headingSize}px ${fontFamily}`;
+    while (ctx.measureText(headingText).width > 640 && headingSize > 20) {
+      headingSize -= 2;
+      ctx.font = `800 ${headingSize}px ${fontFamily}`;
+    }
+    ctx.fillText(headingText, titleX, headerY + 58);
 
     ctx.fillStyle = ACCENT_DARK;
     ctx.font = `700 18px ${fontFamily}`;
     ctx.fillText('PROFESSIONAL LED DISPLAY SPECIFICATION', titleX, headerY + 90);
 
-    // Company details (right-aligned)
     const rightX = W - mx;
     ctx.textAlign = 'right';
     ctx.fillStyle = NAVY;
     ctx.font = `800 20px ${fontFamily}`;
     ctx.fillText('EZZY VUE DISPLAY SYSTEMS TRADING L.L.C.', rightX, headerY + 46);
-
     ctx.fillStyle = '#334155';
     ctx.font = `600 17px ${fontFamily}`;
     ctx.fillText('+971 55 837 8610  |  info@ezzyvue.com', rightX, headerY + 75);
     ctx.fillText('www.ezzyvue.com', rightX, headerY + 102);
 
-    // EzzyVUE cyan-to-blue accent line
     const ruleY = headerY + logoBoxH + 26;
     ctx.strokeStyle = makeAccentGradient(mx, ruleY, W - mx, ruleY);
     ctx.lineWidth = 4;
@@ -717,7 +890,6 @@
     ctx.lineTo(W - mx, ruleY);
     ctx.stroke();
 
-    // ─── SCREEN LAYOUT PREVIEW CARD ───
     const previewY = ruleY + 24;
     const previewH = 446;
 
@@ -726,8 +898,6 @@
     ctx.fillStyle = '#ffffff';
     ctx.fill();
     ctx.clip();
-
-    // Subtle engineering graph grid with cool slate-blue tint
     const gridStep = 28;
     ctx.strokeStyle = '#e8f0f9';
     ctx.lineWidth = 1;
@@ -750,8 +920,6 @@
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Top-left INFO pill + label
-    ctx.textAlign = 'left';
     roundRectPath(ctx, mx + 28, previewY + 26, 74, 42, 10);
     ctx.fillStyle = makePillGradient(mx + 28, previewY + 26, mx + 102, previewY + 68);
     ctx.fill();
@@ -772,16 +940,17 @@
     const orientLabel = res.orientation === 'portrait' ? 'Portrait' : 'Landscape';
     ctx.fillText(`Scale: 100%  •  ${orientLabel} · ${envLabel}`, mx + 120, previewY + 66);
 
-    // Top-right module matrix label
     ctx.textAlign = 'right';
     ctx.fillStyle = SLATE_TEXT;
     ctx.font = `700 17px ${fontFamily}`;
-    const matrixLabel = est.isCustomModules
-      ? `${est.modCols} × ${est.modRows} MODULE MATRIX (${est.modTotal} MODULES)`
-      : `${est.modCols} × ${est.modRows} EST. MODULE MATRIX (${est.modTotal} MODULES · ${est.modW}×${est.modH}MM)`;
-    ctx.fillText(matrixLabel, mx + contentW - 30, previewY + 50);
+    ctx.fillText(
+      est.isCustomModules
+        ? `${est.modCols} × ${est.modRows} MODULE MATRIX (${est.modTotal} MODULES)`
+        : `${est.modCols} × ${est.modRows} EST. MODULE MATRIX (${est.modTotal} MODULES · ${est.modW}×${est.modH}MM)`,
+      mx + contentW - 30,
+      previewY + 50
+    );
 
-    // Center scaled screen diagram with EzzyVUE cyan-blue corner brackets + calipers
     const centerX = mx + contentW / 2;
     const centerY = previewY + previewH / 2 + 22;
     const maxDrawW = 540;
@@ -798,7 +967,6 @@
     const sx = centerX - drawW / 2;
     const sy = centerY - drawH / 2;
 
-    // LED screen body (deep obsidian cabinet matching website dark cards)
     roundRectPath(ctx, sx, sy, drawW, drawH, 12);
     const scrGrad = ctx.createLinearGradient(sx, sy, sx + drawW, sy + drawH);
     scrGrad.addColorStop(0, '#020617');
@@ -809,7 +977,6 @@
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Subtle internal cyan module grid inside screen
     ctx.save();
     roundRectPath(ctx, sx + 2, sy + 2, drawW - 4, drawH - 4, 10);
     ctx.clip();
@@ -833,19 +1000,17 @@
     }
     ctx.restore();
 
-    // Corner L-brackets in EzzyVUE cyan-blue gradient
     const brOff = 12;
     const brLen = 24;
     ctx.strokeStyle = makeAccentGradient(sx - brOff, sy - brOff, sx + drawW + brOff, sy + drawH + brOff);
     ctx.lineWidth = 5;
     ctx.lineCap = 'square';
-    const corners = [
+    for (const [cx, cy, dx, dy] of [
       [sx - brOff, sy - brOff, 1, 1],
       [sx + drawW + brOff, sy - brOff, -1, 1],
       [sx - brOff, sy + drawH + brOff, 1, -1],
       [sx + drawW + brOff, sy + drawH + brOff, -1, -1],
-    ];
-    for (const [cx, cy, dx, dy] of corners) {
+    ]) {
       ctx.beginPath();
       ctx.moveTo(cx + dx * brLen, cy);
       ctx.lineTo(cx, cy);
@@ -853,7 +1018,6 @@
       ctx.stroke();
     }
 
-    // Top width caliper + pill
     const topDimY = sy - 44;
     ctx.strokeStyle = '#334155';
     ctx.lineWidth = 2;
@@ -880,7 +1044,6 @@
     ctx.textBaseline = 'middle';
     ctx.fillText(wLabel, centerX, topDimY);
 
-    // Left height caliper + rotated pill
     const leftDimX = sx - 48;
     ctx.strokeStyle = '#334155';
     ctx.lineWidth = 2;
@@ -911,13 +1074,11 @@
     ctx.fillText(hLabel, 0, 0);
     ctx.restore();
 
-    // ─── CARD ROWS ───
     const gap = 20;
     const row1Y = previewY + previewH + 22;
     const row1H = 160;
     const col4W = (contentW - gap * 3) / 4;
 
-    // Row 1 - Card 1: TOTAL RESOLUTION (Dark obsidian with cyan-blue .led-border-dark style)
     const resCardW = col4W * 2 + gap;
     roundRectPath(ctx, mx, row1Y, resCardW, row1H, 20);
     ctx.fillStyle = NAVY;
@@ -930,9 +1091,8 @@
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = ACCENT;
     ctx.font = `700 16px ${fontFamily}`;
-    ctx.fillText('•  TOTAL RESOLUTION', mx + 26, row1Y + 34);
+    ctx.fillText('TOTAL RESOLUTION', mx + 26, row1Y + 34);
 
-    // Draw "W × H" with EzzyVUE cyan multiplication sign (auto-scale so large resolutions fit)
     const wStr = fmtInt(res.horizPx);
     const xStr = ' × ';
     const hStr = fmtInt(res.vertPx);
@@ -956,7 +1116,6 @@
     ctx.fillStyle = '#ffffff';
     ctx.fillText(hStr, mx + 26 + wTw + xTw, row1Y + 94);
 
-    // Megapixel pill (EzzyVUE cyan-blue gradient) + Pitch
     const mpText = `${est.megapixels.toFixed(2)} MEGAPIXELS`;
     ctx.font = `800 15px ${fontFamily}`;
     const mpW = ctx.measureText(mpText).width + 32;
@@ -974,7 +1133,6 @@
     ctx.font = `700 17px ${fontFamily}`;
     ctx.fillText(`PITCH: P${fmtDec(res.pitchMm, 2)}`, mx + 26 + mpW + 18, row1Y + 129);
 
-    // Helper for crisp white spec cards
     const drawWhiteCard = (x, y, w, h, title) => {
       roundRectPath(ctx, x, y, w, h, 20);
       ctx.fillStyle = '#ffffff';
@@ -982,7 +1140,6 @@
       ctx.strokeStyle = CARD_BORDER;
       ctx.lineWidth = 2;
       ctx.stroke();
-
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = ACCENT_DARK;
@@ -990,7 +1147,6 @@
       ctx.fillText(title, x + 22, y + 32);
     };
 
-    // Helper to draw a bold value followed by a neatly spaced unit label
     const drawValueUnit = (x, y, valueText, valueSize, unitText, unitSize, gapPx = 10) => {
       ctx.fillStyle = NAVY;
       ctx.font = `800 ${valueSize}px ${fontFamily}`;
@@ -1001,17 +1157,14 @@
       ctx.fillText(unitText, x + valW + gapPx, y);
     };
 
-    // Row 1 - Card 2: SCREEN DIMENSIONS
     const r1c2X = mx + resCardW + gap;
     drawWhiteCard(r1c2X, row1Y, col4W, row1H, 'SCREEN DIMENSIONS');
     drawValueUnit(r1c2X + 22, row1Y + 74, fmtDec(res.widthM, 2), 32, 'M', 17, 10);
     drawValueUnit(r1c2X + 22, row1Y + 110, `× ${fmtDec(res.heightM, 2)}`, 32, 'M', 17, 10);
-
     ctx.fillStyle = SLATE_TEXT;
     ctx.font = `700 15px ${fontFamily}`;
     ctx.fillText(`${fmtDec(res.areaSqM, 2)} M² TOTAL AREA`, r1c2X + 22, row1Y + 140);
 
-    // Row 1 - Card 3: MODULES
     const r1c3X = r1c2X + col4W + gap;
     drawWhiteCard(r1c3X, row1Y, col4W, row1H, 'MODULES');
     const modMainText = `${est.modCols} × ${est.modRows}`;
@@ -1032,20 +1185,16 @@
       ctx.fillText(`EST. (${est.modW} × ${est.modH} MM)`, r1c3X + 22, row1Y + 138);
     }
 
-    // ─── ROW 2: 4 EQUAL CARDS ───
     const row2Y = row1Y + row1H + 18;
     const row2H = 148;
 
-    // Power Usage
     drawWhiteCard(mx, row2Y, col4W, row2H, 'POWER USAGE');
     drawValueUnit(mx + 22, row2Y + 70, fmtInt(est.avgWatts), 28, 'W AVG', 16, 10);
     drawValueUnit(mx + 22, row2Y + 102, est.maxKw.toFixed(2), 28, 'kW MAX', 16, 10);
-
     ctx.fillStyle = SLATE_TEXT;
     ctx.font = `700 14px ${fontFamily}`;
     ctx.fillText('ESTIMATED DRAW', mx + 22, row2Y + 128);
 
-    // Power Supplies
     const r2c2X = mx + col4W + gap;
     drawWhiteCard(r2c2X, row2Y, col4W, row2H, 'POWER SUPPLIES');
     drawValueUnit(r2c2X + 22, row2Y + 78, String(est.psuCount), 32, 'UNITS', 17, 10);
@@ -1053,7 +1202,6 @@
     ctx.font = `700 15px ${fontFamily}`;
     ctx.fillText('300W UNITS', r2c2X + 22, row2Y + 112);
 
-    // Receiving Cards
     const r2c3X = r2c2X + col4W + gap;
     drawWhiteCard(r2c3X, row2Y, col4W, row2H, 'RECEIVING CARDS');
     drawValueUnit(r2c3X + 22, row2Y + 78, String(est.recvCards), 32, 'CARDS', 17, 10);
@@ -1061,7 +1209,6 @@
     ctx.font = `700 15px ${fontFamily}`;
     ctx.fillText('MRV412', r2c3X + 22, row2Y + 112);
 
-    // Power Cables
     const r2c4X = r2c3X + col4W + gap;
     drawWhiteCard(r2c4X, row2Y, col4W, row2H, 'POWER CABLES');
     drawValueUnit(r2c4X + 22, row2Y + 78, String(est.powerCables), 32, 'SETS', 17, 10);
@@ -1075,7 +1222,6 @@
     }
     ctx.fillText(cableNote, r2c4X + 22, row2Y + 112);
 
-    // ─── ROW 3: CONTROLLER INFO (1 col) + DOCUMENT NOTES (3 cols) ───
     const row3Y = row2Y + row2H + 18;
     const row3H = 112;
 
@@ -1102,12 +1248,10 @@
     return canvas;
   }
 
-  /* Wrap raw JPEG bytes into a valid A4 Landscape PDF 1.4 binary Blob */
   function wrapJpegInPdf(jpegBytes, imgW, imgH) {
-    const pageW = 841.89; // A4 Landscape width pt
-    const pageH = 595.28; // A4 Landscape height pt
+    const pageW = 841.89;
+    const pageH = 595.28;
     const enc = new TextEncoder();
-
     const chunks = [];
     let offset = 0;
     const xref = [0];
@@ -1124,34 +1268,23 @@
 
     pushStr('%PDF-1.4\n');
     pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
-
-    // 1: Catalog
     xref.push(offset);
     pushStr('1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n');
-
-    // 2: Pages
     xref.push(offset);
     pushStr('2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n');
-
-    // 3: Page
     xref.push(offset);
     pushStr(
       `3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >> endobj\n`
     );
-
-    // 4: Image XObject (JPEG)
     xref.push(offset);
     pushStr(
       `4 0 obj << /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >> stream\n`
     );
     pushBytes(jpegBytes);
     pushStr('\nendstream endobj\n');
-
-    // 5: Content stream placing image full-bleed on A4 landscape
     const content = `q\n${pageW.toFixed(2)} 0 0 ${pageH.toFixed(2)} 0 0 cm\n/Im0 Do\nQ\n`;
     xref.push(offset);
     pushStr(`5 0 obj << /Length ${content.length} >> stream\n${content}endstream endobj\n`);
-
     const xrefStart = offset;
     pushStr(`xref\n0 ${xref.length}\n`);
     pushStr('0000000000 65535 f \n');
@@ -1166,14 +1299,13 @@
   async function downloadPdf() {
     const res = lastResult || calculate(false);
     if (!res) return;
-    const prevText = els.pdfBtn.textContent;
+    const prevHtml = els.pdfBtn.innerHTML;
     els.pdfBtn.disabled = true;
     els.pdfBtn.textContent = 'Generating PDF...';
     try {
       const canvas = await renderSpecSheetCanvas(res);
       const dataUrl = canvas.toDataURL('image/jpeg', 0.93);
-      const b64 = dataUrl.split(',')[1];
-      const bin = atob(b64);
+      const bin = atob(dataUrl.split(',')[1]);
       const jpegBytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) {
         jpegBytes[i] = bin.charCodeAt(i);
@@ -1181,33 +1313,56 @@
       const blob = wrapJpegInPdf(jpegBytes, canvas.width, canvas.height);
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
+      const safeLabel = res.screenLabel.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'LED-Wall';
       link.href = url;
-      link.download = `EzzyVUE-LED-Wall-Specs-P${fmtDec(res.pitchMm, 2)}.pdf`;
+      link.download = `EzzyVUE-${safeLabel}-P${fmtDec(res.pitchMm, 2)}.pdf`;
       document.body.appendChild(link);
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     } finally {
       els.pdfBtn.disabled = false;
-      els.pdfBtn.textContent = prevText;
+      els.pdfBtn.innerHTML = prevHtml;
     }
   }
 
   /* Bind events */
+  if (els.screenLabel) {
+    els.screenLabel.addEventListener('input', () => calculate(false));
+  }
+
+  if (els.lockWidthBtn) els.lockWidthBtn.addEventListener('click', () => setLockDim('w'));
+  if (els.lockHeightBtn) els.lockHeightBtn.addEventListener('click', () => setLockDim('h'));
+
+  els.ratioBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const rw = parseFloat(btn.getAttribute('data-rw'));
+      const rh = parseFloat(btn.getAttribute('data-rh'));
+      applyAspectRatio(rw / rh);
+    });
+  });
+
+  if (els.applyCustomRatioBtn) {
+    els.applyCustomRatioBtn.addEventListener('click', () => {
+      const rw = parseFloat(els.customRatioW.value);
+      const rh = parseFloat(els.customRatioH.value);
+      if (Number.isFinite(rw) && rw > 0 && Number.isFinite(rh) && rh > 0) {
+        applyAspectRatio(rw / rh);
+      } else {
+        showError('Enter positive W and H values for a custom aspect ratio.');
+      }
+    });
+  }
+
+  if (els.zoomInBtn) els.zoomInBtn.addEventListener('click', () => updateZoom(zoomScale + 0.15));
+  if (els.zoomOutBtn) els.zoomOutBtn.addEventListener('click', () => updateZoom(zoomScale - 0.15));
+  if (els.zoomResetBtn) els.zoomResetBtn.addEventListener('click', () => updateZoom(1));
+
   els.orientButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.getAttribute('data-orientation');
-      const w = Number(els.width.value);
-      const h = Number(els.height.value);
-      if (Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0) {
-        if ((target === 'portrait' && w > h) || (target === 'landscape' && h > w)) {
-          const temp = els.width.value;
-          els.width.value = els.height.value;
-          els.height.value = temp;
-        }
-      }
       setOrientationActive(target);
-      calculate(true);
+      calculate(false);
     });
   });
 
@@ -1227,22 +1382,124 @@
     });
   });
 
-  els.customPitch.addEventListener('input', () => {
-    if (els.customPitch.value.trim() !== '') {
-      els.pitchButtons.forEach((b) => {
-        b.classList.remove('is-active');
-        b.setAttribute('aria-pressed', 'false');
-      });
-    } else {
-      setPitchActive(activePitch);
-    }
-    calculate(false);
-  });
+  if (els.customPitch) {
+    els.customPitch.addEventListener('input', () => {
+      if (els.customPitch.value.trim() !== '') {
+        els.pitchButtons.forEach((b) => {
+          b.classList.remove('is-active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+      } else {
+        setPitchActive(activePitch);
+      }
+      calculate(false);
+    });
+  }
 
-  [els.width, els.height, els.unit, els.moduleW, els.moduleH, els.cabinetW, els.cabinetH].forEach((el) => {
+  if (els.unit) {
+    els.unit.addEventListener('change', () => {
+      const nextUnit = els.unit.value;
+      const oldFactor = UNIT_TO_MM[prevUnit] || 1000;
+      const newFactor = UNIT_TO_MM[nextUnit] || 1000;
+      const wVal = Number(els.width.value);
+      const hVal = Number(els.height.value);
+      if (prevUnit !== nextUnit) {
+        const dec = nextUnit === 'mm' ? 0 : nextUnit === 'cm' ? 1 : 2;
+        if (Number.isFinite(wVal) && wVal > 0) {
+          els.width.value = String(Number(((wVal * oldFactor) / newFactor).toFixed(dec)));
+        }
+        if (Number.isFinite(hVal) && hVal > 0) {
+          els.height.value = String(Number(((hVal * oldFactor) / newFactor).toFixed(dec)));
+        }
+        prevUnit = nextUnit;
+      }
+      calculate(false);
+    });
+  }
+
+  [els.width, els.height, els.moduleW, els.moduleH, els.cabinetW, els.cabinetH].forEach((el) => {
     if (!el) return;
     el.addEventListener('input', () => calculate(false));
     el.addEventListener('change', () => calculate(false));
+  });
+
+  if (els.copySummaryBtn) {
+    els.copySummaryBtn.addEventListener('click', async () => {
+      const res = lastResult || calculate(false);
+      if (!res) return;
+      const est = computeSpecEstimates(res);
+      const lines = [
+        `EzzyVUE LED Wall Specification — ${res.screenLabel}`,
+        `Size: ${fmtDec(res.widthM, 2)} m × ${fmtDec(res.heightM, 2)} m (${fmtDec(res.areaSqM, 2)} m² / ${fmtDec(res.areaSqFt, 1)} sq ft)`,
+        `Diagonal: ${fmtDec(res.diagonalM, 2)} m (${fmtDec(res.diagonalIn, 1)}")`,
+        `Type: ${res.orientation === 'portrait' ? 'Portrait' : 'Landscape'} · ${res.environment === 'outdoor' ? 'Outdoor' : 'Indoor'}`,
+        `Pixel Pitch: P${fmtDec(res.pitchMm, 2)}`,
+        `Resolution: ${fmtInt(res.horizPx)} × ${fmtInt(res.vertPx)} px (${est.megapixels.toFixed(2)} MP)`,
+        `Modules: ${fmtInt(est.modTotal)} (${est.modCols}×${est.modRows} of ${est.modW}×${est.modH} mm)`,
+        `Power: ${(est.avgWatts / 1000).toFixed(2)} kW avg / ${est.maxKw.toFixed(2)} kW max | PSUs: ${est.psuCount} | Receiving Cards: ${est.recvCards} | Power Cables: ${est.powerCables} | Controller Ports: ${est.controllerPorts}`,
+      ];
+      if (res.cabinets) lines.push(`Cabinets: ${fmtInt(res.cabinets.total)} (${res.cabinets.cols}×${res.cabinets.rows} of ${res.cabinets.cabW}×${res.cabinets.cabH} mm)`);
+      const text = lines.join('\n');
+      const prevLabel = els.copySummaryBtn.textContent;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        els.copySummaryBtn.textContent = 'Copied!';
+      } catch {
+        els.copySummaryBtn.textContent = 'Press Ctrl+C';
+      }
+      setTimeout(() => {
+        els.copySummaryBtn.textContent = prevLabel;
+      }, 1800);
+    });
+  }
+
+  els.sizeFillBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-target');
+      const sw = btn.getAttribute('data-sw');
+      const sh = btn.getAttribute('data-sh');
+      if (target === 'module') {
+        els.moduleW.value = sw;
+        els.moduleH.value = sh;
+      } else {
+        els.cabinetW.value = sw;
+        els.cabinetH.value = sh;
+      }
+      calculate(true);
+    });
+  });
+
+  els.quickPresetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const wVal = parseFloat(btn.getAttribute('data-w'));
+      const hVal = parseFloat(btn.getAttribute('data-h'));
+      const pVal = parseFloat(btn.getAttribute('data-p'));
+      const envVal = btn.getAttribute('data-env') || (pVal >= 4 ? 'outdoor' : 'indoor');
+      const lbl = btn.getAttribute('data-label');
+      if (lbl && els.screenLabel) els.screenLabel.value = lbl;
+      els.width.value = btn.getAttribute('data-w');
+      els.height.value = btn.getAttribute('data-h');
+      els.unit.value = 'm';
+      prevUnit = 'm';
+      els.customPitch.value = '';
+      activePitch = pVal;
+      setOrientationActive(hVal > wVal ? 'portrait' : 'landscape');
+      setEnvironmentActive(envVal);
+      setPitchActive(pVal);
+      els.quickPresetBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      calculate(true);
+    });
   });
 
   els.form.addEventListener('submit', (e) => {
@@ -1254,41 +1511,38 @@
   });
 
   els.resetBtn.addEventListener('click', () => {
+    if (els.screenLabel) els.screenLabel.value = DEFAULTS.screenLabel;
     els.width.value = String(DEFAULTS.width);
     els.height.value = String(DEFAULTS.height);
     els.unit.value = DEFAULTS.unit;
+    prevUnit = DEFAULTS.unit;
     els.customPitch.value = '';
     els.moduleW.value = DEFAULTS.moduleW;
     els.moduleH.value = DEFAULTS.moduleH;
     els.cabinetW.value = DEFAULTS.cabinetW;
     els.cabinetH.value = DEFAULTS.cabinetH;
+    if (els.customRatioW) els.customRatioW.value = '';
+    if (els.customRatioH) els.customRatioH.value = '';
+    activePitch = DEFAULTS.pitch;
+    setLockDim(DEFAULTS.lockDim);
     setOrientationActive(DEFAULTS.orientation);
     setEnvironmentActive(DEFAULTS.environment);
     setPitchActive(DEFAULTS.pitch);
+    updateZoom(1);
+    els.quickPresetBtns.forEach((b) => {
+      b.classList.toggle('is-active', b.getAttribute('data-w') === '4.8');
+    });
     calculate(true);
   });
 
   els.pdfBtn.addEventListener('click', downloadPdf);
 
-  els.presetBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const wVal = parseFloat(btn.getAttribute('data-w'));
-      const hVal = parseFloat(btn.getAttribute('data-h'));
-      const pVal = parseFloat(btn.getAttribute('data-p'));
-      els.width.value = btn.getAttribute('data-w');
-      els.height.value = btn.getAttribute('data-h');
-      els.unit.value = 'm';
-      els.customPitch.value = '';
-      setOrientationActive(hVal > wVal ? 'portrait' : 'landscape');
-      setEnvironmentActive(pVal >= 4 ? 'outdoor' : 'indoor');
-      setPitchActive(pVal);
-      calculate(true);
-      const calcSection = document.getElementById('calculator');
-      if (calcSection) calcSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  });
+  window.addEventListener('resize', () => {
+    if (lastResult) renderVisualizerGrid(lastResult, computeSpecEstimates(lastResult));
+  }, { passive: true });
 
-  /* Initial calculation on load */
+  /* Initial load */
+  setLockDim(DEFAULTS.lockDim);
   setOrientationActive(DEFAULTS.orientation);
   setEnvironmentActive(DEFAULTS.environment);
   setPitchActive(DEFAULTS.pitch);
