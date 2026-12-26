@@ -610,7 +610,7 @@
     const ctx = canvas.getContext('2d');
 
     const est = computeSpecEstimates(res);
-    const fontFamily = 'Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+    const fontFamily = 'Inter, ui-sans-serif, system-ui, -apple-system, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
     // EzzyVUE website theme palette (matching assets/index-BrXG0sGF.css)
     const ACCENT = '#38bdf8';       // --led-cyan
